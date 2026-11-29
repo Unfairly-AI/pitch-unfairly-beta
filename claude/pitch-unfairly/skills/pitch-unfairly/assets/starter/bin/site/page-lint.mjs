@@ -16,7 +16,7 @@
 // visible counts; one hidden by the `hidden` attribute is a state, not layout;
 // the sample band's own links, inside [data-sample], only warn).
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { cssFamily, resolvePalette } from '../brand-lib.mjs';
 
 /** Widths site:audit adds to its phone, laptop and wide modes. */
@@ -789,12 +789,14 @@ async function* files(dir) {
   }
 }
 const mb = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
+const AI_PACK = /^(?:assets\/)?ai\//;
 
 /**
  * The built folder: index.html carries a title, a description and the Open
  * Graph preview (title, description, image); the folder's weight stays under
  * 5 MB (15 MB is an error); no single image over 1.5 MB. The engine's page
- * shell doesn't emit Open Graph tags yet, so those are warnings.
+ * shell doesn't emit Open Graph tags yet, so those are warnings. A brand guide's
+ * AI-ready pack (ai/, assets/ai/) is downloaded on demand, so it isn't weighed.
  */
 export async function previewProblems(distDir) {
   const errors = [];
@@ -820,6 +822,8 @@ export async function previewProblems(distDir) {
   let bytes = 0;
   const sizes = [];
   for await (const f of files(distDir)) {
+    // A brand guide's AI-ready pack (ai/ and assets/ai/) is fetched file by file on demand; the page never loads it.
+    if (AI_PACK.test(relative(distDir, f).split(sep).join('/'))) continue;
     const { size } = await stat(f);
     bytes += size;
     sizes.push({ path: relative(distDir, f), size });

@@ -398,6 +398,24 @@ test("the page shell's title and description pass; missing Open Graph tags warn;
   assert.ok(r.errors.some((e) => /over 15 MB/.test(e)));
 });
 
+test("a brand guide's AI-ready pack (ai/, assets/ai/) isn't weighed as page load", async () => {
+  const root = await mkdtemp(join(tmpdir(), 'page-lint-ai-pack-'));
+  roots.push(root);
+  await writeFile(join(root, 'index.html'), '<!doctype html><html><head><title>Brand guide</title><meta name="description" content="x"></head><body></body></html>');
+  await mkdir(join(root, 'assets/ai/images'), { recursive: true });
+  await mkdir(join(root, 'ai'));
+  await writeFile(join(root, 'assets/ai/images/library.mp4'), Buffer.alloc(30 * 1024 * 1024));
+  await writeFile(join(root, 'ai/kit.json'), Buffer.alloc(1024 * 1024));
+  let r = await previewProblems(root);
+  assert.deepEqual(r.errors, []);
+  assert.ok(!r.warnings.some((w) => /page weight/.test(w)), r.warnings.join('; '));
+
+  await mkdir(join(root, 'assets/guide'), { recursive: true });
+  await writeFile(join(root, 'assets/guide/hero.mp4'), Buffer.alloc(16 * 1024 * 1024));
+  r = await previewProblems(root);
+  assert.ok(r.errors.some((e) => /over 15 MB \(largest: assets\/guide\/hero\.mp4/.test(e)), r.errors.join('; '));
+});
+
 test('a real build carries a title and description but no Open Graph tags (the shell emits none)', async () => {
   const site = await makeSite('shell', { sections: ['<section data-section="a"><h1>Plan</h1></section>'] });
   const r = await previewProblems(site.out);
