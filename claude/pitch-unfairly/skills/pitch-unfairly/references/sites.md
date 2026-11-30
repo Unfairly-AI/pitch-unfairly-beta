@@ -122,6 +122,19 @@ The color page (19), the clinical-care color balance (20, "a brighter color sche
 - House override: page 22 assigns wide-tracked uppercase to "eyebrows, labels, sub-heads", and page 33 sets "CU ANSCHUTZ DENTAL CLINICS" over its headline. The house bans eyebrows, so the hero drops that line and the label style is kept for the utility bar only.
 - Proposal: services and locations dropdowns in the header, because the brief asked for them. Nothing else.
 
+## Build from the brand book
+
+When the workspace has a published brand guide (`brand_guide` returns one), that book is the design source for every page, proposal and landing page in its brand, not background reading. A page that takes only its colors, fonts and logo reads as our template in their colors. On the Nov 2026 landing-page eval, judged against each brand's real page, pages built this way were picked 8 to 1 as looking like the brand's own web team made them.
+
+1. **Read it before writing a section**, in this order, using whichever of these the book has: `brand_guide` with no arguments (SKILL.md: its "What makes it ..." list ranks the brand's distinctive assets), then `brand_guide` with `file` for `starter/IMAGERY.md` (which image does which job, and how it's framed), `starter/brand.css` and `starter/home.html` (the brand's own page, built in its own CSS), and `guide/DESIGN.md`.
+2. **Write `brand-moves.md`** next to `story.md`: the book's distinctive assets in its own ranked order, and for each the exact values, CSS rule and files it needs and the sections that carry it. The hero and every major section carry at least one of the top three.
+3. **Take treatments from the brand's own CSS.** Grounds and textures, frames for product UI, buttons and pills, quote and proof treatments, radii, shadows, the type scale and section rhythm come from `starter/brand.css` and `home.html`: copy the rule into `site/styles.css`, reading the kit's tokens. Don't re-derive them from tokens.
+4. **Pair imagery the way the book does.** An image the book names for a job (hero, product UI, customer proof, mascot or illustration, sign-off) is the first choice for a section doing that job, framed the way the book frames it; get it with `brand_assets`. A customer's proof carries that customer's own logo or portrait, never anyone else's.
+5. **The hero and the close are the brand's own.** The hero uses the brand's hero treatment (its ground, display type and hero image); the close uses its call-to-action style.
+6. **Check it before the critic.** Each section names the book moves it uses in `brand-moves.md`. If most sections use none, the page isn't done.
+
+This sits on top of the reproduction step below: the book tells you what to reproduce, and the capture shows you how it looks live.
+
 ## Reproduce the brand before adapting it
 
 A logo and token palette are the beginning. Capture the home page and two representative product/campaign pages with `brand:capture`; inspect their original desktop and phone screenshots. Prefer approved brand guidelines when supplied. Record representative compositions in `brand/brand.json`'s existing `style.layout_notes`, `illustration_style`, `photo_treatment`, `voice`, `rules` and source evidence: type scale and wrapping, grid proportions, spacing, section rhythm, imagery, borders, buttons, diagrams and meaningful motion. Name required assets and unresolved font substitutions. Never silently treat a stand-in as an exact match.
