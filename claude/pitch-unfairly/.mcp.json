@@ -2,7 +2,7 @@
   "mcpServers": {
     "unfairly": {
       "type": "http",
-      "url": "https://app.unfairly.ai/api/unfairly/mcp"
+      "url": "https://mcp.unfairly.ai/mcp"
     }
   }
 }

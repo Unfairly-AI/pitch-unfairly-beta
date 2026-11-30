@@ -1,13 +1,13 @@
 {
   "name": "pitch-unfairly",
   "displayName": "Pitch Unfairly",
-  "version": "0.45.2",
-  "description": "Builds presentation decks as websites in your brand, checks every slide on desktop, phone, and PDF, and publishes them to unlisted links.",
+  "version": "0.45.3",
+  "description": "Builds presentation decks in your brand in Unfairly's cloud and publishes them to private links you can share, track, and update.",
   "author": {
     "name": "Unfairly AI",
     "url": "https://unfairly.ai"
   },
-  "homepage": "https://pitchunfairly.com",
+  "homepage": "https://www.unfairly.ai/pitch/",
   "repository": "https://github.com/Unfairly-AI/pitch-unfairly-beta",
   "license": "SEE LICENSE IN LICENSE",
   "keywords": [
@@ -19,8 +19,8 @@
     "pdf"
   ],
   "icon": "./assets/logo.png",
-  "documentationUrl": "https://pitchunfairly.com/setup",
-  "supportUrl": "https://pitchunfairly.com/support",
-  "privacyPolicyUrl": "https://pitchunfairly.com/privacy",
-  "termsOfServiceUrl": "https://pitchunfairly.com/terms"
+  "documentationUrl": "https://www.unfairly.ai/pitch/",
+  "supportUrl": "https://www.unfairly.ai/pitch/support/",
+  "privacyPolicyUrl": "https://www.unfairly.ai/privacy",
+  "termsOfServiceUrl": "https://www.unfairly.ai/terms"
 }

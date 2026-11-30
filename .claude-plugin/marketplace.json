@@ -1,10 +1,10 @@
 {
   "name": "pitch-unfairly",
-  "description": "Pitch decks built as websites, published to a link.",
+  "description": "Pitch decks built in your brand, published to a link.",
   "owner": {
     "name": "Unfairly AI",
     "email": "support@unfairly.ai",
-    "url": "https://pitchunfairly.com"
+    "url": "https://www.unfairly.ai/pitch/"
   },
   "plugins": [
     {
@@ -15,7 +15,7 @@
         "path": "claude/pitch-unfairly",
         "ref": "claude-release"
       },
-      "description": "Pitch decks built as websites, published to a link.",
+      "description": "Pitch decks built in your brand, published to a link.",
       "category": "productivity"
     }
   ]
