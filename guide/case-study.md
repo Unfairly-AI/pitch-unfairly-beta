@@ -21,7 +21,7 @@ Use this section order. When `steal_examples` with `format: "case-study"` return
 
 ## The brand
 
-The seller's brand, from `brand_kit_get`, as for every sites build. The customer appears by name and logo, with their permission. Never restyle the page in the customer's brand.
+The seller's brand (`inputs/brand/`, or `brand_guide` on your own machine), as for every sites build. The customer appears by name and logo, with their permission. Never restyle the page in the customer's brand.
 
 ## Review and publish
 

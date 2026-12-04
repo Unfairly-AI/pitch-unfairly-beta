@@ -4,7 +4,7 @@ A deal room is one link the seller sends a buyer for one deal. It holds that dea
 
 ## What it's made of
 
-- **The room page**: a sites-engine page in the seller's brand (`brand_kit_get`). One short hero (who it's for and the deal, in a sentence), one card per link in the room, and one next step. Each card says what the link is and what the buyer does with it ("Read the proposal", "Sign the agreement"), and links to that link's own URL.
+- **The room page**: a sites-engine page in the seller's brand (`inputs/brand/`, or `brand_guide` on your own machine). One short hero (who it's for and the deal, in a sentence), one card per link in the room, and one next step. Each card says what the link is and what the buyer does with it ("Read the proposal", "Sign the agreement"), and links to that link's own URL.
 - **What it holds**: the `deal_room` tool. Pass `add`, `remove` or `order` with slugs from the room's workspace. A room holds up to 12 links, never another room, and only its own workspace's links.
 - **Who can open it**: the room's people list (`deck_people` on the room). Anyone on it opens every link in the room on that link's own link, with one email code for the lot. Being on one link's list never opens the room. A link with a password still asks for it.
 - **Who opened what**: `deal_room` with no changes reports views per link and, per person, which links they opened, how often and for how long. The team, automated browsers and review-link opens aren't counted, as in `deck_stats`.
