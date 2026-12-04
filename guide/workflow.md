@@ -90,7 +90,7 @@ For a captured brand, reproduce representative source sections privately before 
 Then, for every brand:
 
 - Run `npm run brand:apply` and `npm run brand:board`, and include `artifacts/brand-board.png` as an image in the sign-off message (step 1.6), or the hand-over when sign-off is skipped, not as a path. Fix what they correct before composing.
-- If the user asked to keep this brand, tell them to save it in the Unfairly web app (Brands, then New brand): a brand is created, edited and published there, never from a build. Their next deck then starts from it.
+- If the user asked to keep this brand, save it after the build, never during it: with their go-ahead, `brand_create`, then a working draft (`brand_open_draft`, `brand_extract` with the brand board or site, `brand_preview_draft`) and `brand_publish`; or they do it in the Unfairly web app (Brands, then New brand). Their next deck then starts from it.
 
 Commercial fonts: use only files the user supplies or licenses; otherwise an open stand-in, named on the board. Never copy font files off a website.
 
