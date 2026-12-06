@@ -13,10 +13,13 @@
 //   cards    the carousel/document sequence: { head, ac, sub } | { angle: "A" } | { close: true, head, ac }
 //   copy     { <platform or format pattern>: { organic|ad: { <angle>: { primary, headline, description, ... } } } }
 //            each field must fit the tightest limit among the formats it can run in
+//   shorts   [{ id, formats, hook, scenes, voice, captions, music, transition, rules }]: 15–45s
+//            9:16 videos made of timed scenes (bin/social/shorts.mjs has the shape)
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { socialEngineProblem } from './version.mjs';
-import { COUNT_FIELDS, textLimits } from './registry.mjs';
+import { COUNT_FIELDS, loadRegistry, textLimits } from './registry.mjs';
+import { shortsCopy, shortsProblems } from './shorts.mjs';
 
 const len = (s) => [...String(s ?? '')].length;
 
@@ -26,7 +29,7 @@ export function campaignProblems(c, { root } = {}) {
   if (pin) out.push(pin);
   if (!c.engine) out.push('pin the engine: "engine": "social@1.0"');
   const angles = Object.entries(c.angles ?? {});
-  if (!angles.length) out.push('add at least one angle under "angles"');
+  if (!angles.length && !c.shorts?.length) out.push('add at least one angle under "angles"');
   for (const [id, a] of angles) {
     for (const f of ['head', 'short', 'micro']) if (!a[f]) out.push(`angle ${id}: missing "${f}"`);
     if (a.micro && len(a.micro) > 40) out.push(`angle ${id}: "micro" is ${len(a.micro)} characters; the 320×50 banner holds about 40`);
@@ -36,6 +39,7 @@ export function campaignProblems(c, { root } = {}) {
     if (card.angle && !c.angles?.[card.angle]) out.push(`cards[${i}]: no angle "${card.angle}"`);
     if (!card.angle && !card.head) out.push(`cards[${i}]: needs "angle" or "head"`);
   }
+  out.push(...shortsProblems(c, { formats: c.shorts ? loadRegistry().formats : [], root }));
   for (const text of allCopy(c)) for (const bad of c.avoid ?? []) {
     if (text.value.toLowerCase().includes(String(bad).toLowerCase())) out.push(`${text.where}: uses "${bad}", which "avoid" bans`);
   }
@@ -49,6 +53,7 @@ function allCopy(c) {
   for (const [i, card] of (c.cards ?? []).entries()) for (const f of ['head', 'ac', 'sub']) if (card[f]) out.push({ where: `cards[${i}].${f}`, value: card[f] });
   for (const [plat, bySurface] of Object.entries(c.copy ?? {})) for (const [surface, byAngle] of Object.entries(bySurface)) for (const [angle, fields] of Object.entries(byAngle)) for (const [f, v] of Object.entries(fields)) if (typeof v === 'string') out.push({ where: `copy.${plat}.${surface}.${angle}.${f}`, value: v });
   for (const f of ['cta', 'offer']) if (c[f]) out.push({ where: f, value: c[f] });
+  out.push(...shortsCopy(c));
   return out;
 }
 

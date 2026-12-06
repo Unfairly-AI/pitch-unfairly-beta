@@ -1,6 +1,7 @@
 // Builds the page the social engine renders in: brand tokens and fonts from brand/brand.json,
 // the selected formats from the registry, and the campaign from social/ (campaign.json,
 // styles.css, moments/*.js, assets/). Written to <out>/ and served by bin/serve.mjs.
+// The same page renders shorts (shorts.js, mounted by shorts-render.mjs).
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -34,7 +35,7 @@ export async function buildPage({ root = '.', out = 'artifacts/social/.page', pa
   const kitErrors = validateKit(kit);
   if (kitErrors.length) throw new Error(`brand/brand.json: ${kitErrors.join('; ')}`);
   const { formats, skipped } = chooseFormats(campaign, { patterns });
-  if (!formats.length) throw new Error(`No formats match ${JSON.stringify([...(campaign.formats?.include ?? []), ...patterns])}. See npm run social:formats.`);
+  if (!formats.length && !campaign.shorts?.length) throw new Error(`No formats match ${JSON.stringify([...(campaign.formats?.include ?? []), ...patterns])}. See npm run social:formats.`);
 
   await rm(at(out), { recursive: true, force: true });
   await mkdir(at(out), { recursive: true });
@@ -50,7 +51,7 @@ export async function buildPage({ root = '.', out = 'artifacts/social/.page', pa
   if (existsSync(at('social/assets'))) await cp(at('social/assets'), at(join(out, 'social/assets')), { recursive: true });
   const moments = existsSync(at('social/moments')) ? (await readdir(at('social/moments'))).filter((f) => f.endsWith('.js')).sort() : [];
   for (const m of moments) await cp(at(`social/moments/${m}`), at(join(out, 'social/moments', m)));
-  for (const f of ['anim.js', 'layout.js', 'runner.js']) await cp(join(here, f), at(join(out, f)));
+  for (const f of ['anim.js', 'layout.js', 'footage.js', 'shorts.js', 'runner.js']) await cp(join(here, f), at(join(out, f)));
 
   const t = kit.typography ?? {};
   // The faces layout must wait for, named as the CSS names them (Fontsource variable fonts
@@ -74,6 +75,8 @@ export async function buildPage({ root = '.', out = 'artifacts/social/.page', pa
 <script src="anim.js"></script>
 ${moments.map((m) => `<script src="social/moments/${m}"></script>`).join('\n')}
 <script src="layout.js"></script>
+<script src="footage.js"></script>
+<script src="shorts.js"></script>
 <script src="runner.js"></script>
 </body></html>
 `;

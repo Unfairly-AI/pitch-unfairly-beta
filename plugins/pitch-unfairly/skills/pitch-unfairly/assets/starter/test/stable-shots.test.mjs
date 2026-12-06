@@ -44,18 +44,25 @@ const PAGE = `<!doctype html><html><head><meta name="viewport" content="width=de
     <img src="dot.svg" loading="lazy" width="120" height="120" alt="">
   </section>
   <script>
-    // A real encoded video, recorded here from a moving canvas (no binary fixture ships).
+    // A real encoded video, recorded here from a moving canvas (no binary fixture ships). Its first frame is the
+    // same on every page load: the canvas holds its starting picture until the recorder has started and for a beat
+    // after, and only then moves. Otherwise, under load, the recording starts wherever the timer had got to, and
+    // two loads record two different videos (CI, Dec 6), which no settling can make the same.
     window.videoReady = (async () => {
       const c = Object.assign(document.createElement('canvas'), { width: 160, height: 90 });
       const g = c.getContext('2d');
       let t = 0;
       const draw = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 90); g.fillStyle = '#e8553a'; g.fillRect((t * 7) % 160, 20, 40, 50); t++; };
-      const timer = setInterval(draw, 30);
+      draw();
       const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm' });
       const parts = [];
       rec.ondataavailable = (e) => parts.push(e.data);
       const done = new Promise((r) => (rec.onstop = r));
+      const started = new Promise((r) => (rec.onstart = r));
       rec.start();
+      await started;
+      await new Promise((r) => setTimeout(r, 300));
+      const timer = setInterval(draw, 30);
       await new Promise((r) => setTimeout(r, 1200));
       rec.stop();
       await done;

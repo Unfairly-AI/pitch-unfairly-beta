@@ -3,9 +3,11 @@
 //   npm run social:build -- --platform linkedin,instagram.feed.portrait
 //   npm run social:build -- --only A--linkedin.ad.single_image.square
 //   npm run social:build -- --stills          images only (no video encoding): fast layout review
+//   npm run social:build -- --shorts          only campaign.shorts (--shorts S1,S2 for some); --no-shorts skips them
 //   --jobs 4  pages rendered in parallel      --fps 30   video frame rate
 // Writes artifacts/social/<platform>/<format>/<asset>.(png|jpg|mp4|gif|pdf), report.json,
 // REPORT.md and one contact sheet per platform in artifacts/social/sheets/.
+// Shorts land in artifacts/social/shorts/<id>/: <format>.mp4, poster.jpg, captions.srt, frames/.
 // Video needs ffmpeg on the PATH; without it, video formats get their poster image and a note.
 import puppeteer from 'puppeteer';
 import { fundamentalsProblems, splitByPin } from './site/fundamentals.mjs';
@@ -18,6 +20,7 @@ import { buildPage } from './social/page.mjs';
 import { campaignProblems, copyProblems } from './social/campaign.mjs';
 import { checkFile, fileFacts, maxKb } from './social/validate.mjs';
 import { loadRegistry } from './social/registry.mjs';
+import { renderShorts, shortsIndexHtml, shortsReport, shortsSheet } from './social/shorts-render.mjs';
 
 const args = process.argv.slice(2);
 const arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
@@ -27,6 +30,9 @@ const only = arg('--only')?.split(',');
 const stills = args.includes('--stills');
 const FPS = Number(arg('--fps') ?? 30);
 const JOBS = Math.max(1, Number(arg('--jobs') ?? 4));
+const shortsOnly = args.includes('--shorts');
+const shortIds = arg('--shorts') && !arg('--shorts').startsWith('--') ? arg('--shorts').split(',') : null;
+const noShorts = args.includes('--no-shorts');
 
 refuseInCodexSandbox('social:build');
 let hasFfmpeg = true;
@@ -57,6 +63,7 @@ try {
   let ids = await probe.evaluate(() => window.SOCIAL.layout.COMPS.map((c) => c.id));
   await probe.close();
   if (only) ids = ids.filter((id) => only.includes(id));
+  if (shortsOnly) ids = [];
   const specOf = (id) => specById.get(id.split('--')[1]);
   // Identical layouts render once: same angle/card, canvas, safe zone, kind, media and clip limits.
   const keyOf = (id) => {
@@ -153,6 +160,12 @@ try {
 
   await Promise.all(Array.from({ length: Math.min(JOBS, queue.length || 1) }, worker));
 
+  // Shorts: timed scenes with voice, captions and music (bin/social/shorts-render.mjs).
+  if (!noShorts && !only && built.campaign.shorts?.length) {
+    const rows = await renderShorts({ browser, server, campaign: built.campaign, registry: loadRegistry().formats, out: OUT, fps: FPS, stills, hasFfmpeg, only: shortIds });
+    for (const r of rows) { report.push(r); if (!r.ok) console.log(`FAIL ${r.id}: ${r.checks.filter((c) => !c.ok).map((c) => c.m).join(' | ')}`); }
+  }
+
   // Documents: one PDF page per card, at the format's canvas.
   for (const [sid, cards] of Object.entries(docs)) {
     const spec = specById.get(sid);
@@ -180,6 +193,7 @@ try {
   if (copy.rows.length) md += `\n## Copy\n\n${copy.rows.map((r) => `- ${r.where}: ${r.n}/${r.max}${r.truncates_at ? `, shown before "more": ${r.truncates_at}` : ''}`).join('\n')}\n`;
   const warns = report.flatMap((r) => r.checks.filter((c) => c.warn).map((c) => `- \`${r.id}\`: ${c.m}`));
   if (warns.length) md += `\n## Warnings (allowed, worth a look)\n\n${warns.join('\n')}\n`;
+  md += shortsReport(report);
   if (bad.length) md += `\n## Failing\n\n${bad.map((r) => `- \`${r.id}\`: ${r.checks.filter((c) => !c.ok).map((c) => c.m).join('; ')}`).join('\n')}\n`;
   writeFileSync(join(OUT, 'REPORT.md'), md);
 
@@ -199,7 +213,9 @@ try {
       await p.screenshot({ path: join(OUT, 'sheets', `${plat}.png`), fullPage: true });
       await p.close();
     }
+    await shortsSheet(browser, report, OUT, join(OUT, 'sheets', 'shorts.png'));
   }
+  if (report.some((r) => r.kind === 'short')) writeFileSync(join(OUT, 'shorts', 'index.html'), shortsIndexHtml(report, `${built.kit.identity?.name ?? 'Campaign'} · shorts`));
   console.log(`\n${report.length - bad.length}/${report.length} assets pass their platform spec. Report: ${join(OUT, 'REPORT.md')}${hasFfmpeg ? '' : '\nffmpeg isn\'t installed, so video formats have posters only.'}`);
   if (bad.length) process.exitCode = 1;
 } finally {

@@ -1,6 +1,6 @@
 {
   "$comment": "An example campaign: replace every line with this brand's own. guide: deck_guide topic social.",
-  "engine": "social@1.0",
+  "engine": "social@1.2",
   "name": "Example campaign",
   "url": "example.com",
   "cta": "Book a demo",
@@ -25,6 +25,24 @@
     { "head": "A hook that earns the swipe.", "ac": "Say what they get by swiping.", "sub": "Swipe for the proof." },
     { "angle": "A" },
     { "close": true, "head": "The next step,", "ac": "in one line." }
+  ],
+  "shorts": [
+    {
+      "id": "S1",
+      "formats": ["tiktok.feed.video", "youtube.shorts.video", "instagram.reels"],
+      "hook": { "text": "Buyers decide before the demo.", "device": "text-slam" },
+      "scenes": [
+        { "s": 2.6, "kind": "hook", "head": "Buyers decide", "ac": "before the demo.", "say": "Buyers decide before the demo." },
+        { "s": 3, "kind": "point", "head": "They read what you sent.", "ac": "Then they forward it.", "say": "They read what you sent, then forward it." },
+        { "s": 3.5, "kind": "moment", "moment": "metric", "head": "So show it working.", "note": "Example data", "transition": "push", "say": "So don't describe the product. Show it working." },
+        { "s": 3, "kind": "proof", "head": "84%", "sub": "One number they can repeat to their boss.", "note": "Example data", "say": "Give them one number they can repeat." },
+        { "s": 3, "kind": "point", "head": "Then one clear", "ac": "next step.", "transition": "whip", "say": "Then give them one clear next step." },
+        { "s": 3, "kind": "cta", "head": "Make the first second count.", "say": "Book a demo. We'll build yours." }
+      ],
+      "voice": { "provider": "none" },
+      "captions": "burned",
+      "music": { "provider": "lyria", "mood": "confident, modern, optimistic", "energy": "mid" }
+    }
   ],
   "copy": {
     "linkedin": { "ad": { "A": { "primary": "The post above the ad: who it's for and the one thing it proves.", "headline": "The headline under the image" } } },

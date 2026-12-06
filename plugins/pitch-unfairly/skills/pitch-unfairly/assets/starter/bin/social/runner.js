@@ -1,5 +1,6 @@
-/* Two modes. ?only=<id> renders one composition at native size for the exporter
-   (window.__seek(t), window.__ready, window.__comp). Otherwise: the review gallery. */
+/* Three modes. ?only=<id> renders one composition at native size for the exporter
+   (window.__seek(t), window.__ready, window.__comp). ?short mounts a planned short
+   (window.__mountShort(plan), then window.__seek(t)). Otherwise: the review gallery. */
 (async function () {
   const { COMPS, safeRect } = window.SOCIAL.layout;
   const params = new URLSearchParams(location.search);
@@ -10,6 +11,18 @@
   const fontsMissing = (window.SOCIAL.fonts || []).filter((f) => !document.fonts.check(f)).map((f) => ({ el: 'font', overflow: `${f} didn't load, so the layout was measured with a fallback face` }));
   const imgs = () => Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
 
+  // ?short: the shorts renderer mounts a planned short (shorts.js) and seeks it frame by frame.
+  if (params.has('short')) {
+    window.__mountShort = async (plan) => {
+      const m = window.SOCIAL.shorts.mount(plan);
+      await imgs();
+      // footage frames decode asynchronously: wait for them so the screenshot is frame-exact
+      window.__seek = async (t) => { const p = m.seek(t); const q = (window.SOCIAL.pending || []).splice(0); if (q.length) await Promise.all(q); return p; };
+      return { motion: m.motion, violations: [...fontsMissing, ...m.violations], footageText: m.footageText, night: m.night };
+    };
+    window.__ready = true;
+    return;
+  }
   if (only) {
     const c = COMPS.find((x) => x.id === only);
     document.body.style.margin = 0;
