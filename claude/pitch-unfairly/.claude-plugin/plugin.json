@@ -1,8 +1,8 @@
 {
   "name": "pitch-unfairly",
-  "displayName": "Pitch Unfairly",
-  "version": "0.45.3",
-  "description": "Builds presentation decks in your brand in Unfairly's cloud and publishes them to private links you can share, track, and update.",
+  "displayName": "Unfairly",
+  "version": "0.46.0",
+  "description": "On-brand work, every time: decks, posts and SEO in your brand and voice, built in Unfairly's cloud.",
   "author": {
     "name": "Unfairly AI",
     "url": "https://unfairly.ai"
@@ -14,9 +14,11 @@
     "pitch deck",
     "sales deck",
     "presentation",
-    "slides",
-    "deck",
-    "pdf"
+    "brand",
+    "content",
+    "LinkedIn",
+    "SEO",
+    "brand voice"
   ],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://www.unfairly.ai/pitch/",
